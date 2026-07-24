@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClubCal · הלו״ז של המועדון שלך, מסודר</title>
+<meta name="description" content="ClubCal מרכזת את כל האימונים, המשחקים והפעילויות של המועדון ללוח שבועי אחד, ושולחת עדכוני וואטסאפ אוטומטיים לכל קבוצה. לכל ענפי הספורט.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16294f;
+    --navy-2:#22407a;      /* muted lighter navy for depth */
+    --navy-3:#2f5195;
+    --orange:#ea5a1a;
+    --cream:#f4ebd8;
+    --paper:#fbf7ee;
+    --ink:#16294f;
+    --line:rgba(22,41,79,.16);
+    --line-strong:rgba(22,41,79,.32);
+    --maxw:1200px;
+    --pad:clamp(20px,5vw,72px);
+    --ease:cubic-bezier(.2,.9,.28,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Heebo',system-ui,sans-serif;
+    font-weight:500;
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{margin:0;font-weight:400;line-height:.98;letter-spacing:-.01em}
+  .display{font-family:'Heebo',sans-serif;font-weight:900}
+  .display-2{font-family:'Heebo',sans-serif;font-weight:900}
+  p{margin:0}
+  a{color:inherit;text-decoration:none}
+  bdi{unicode-bidi:isolate}
+  .wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--pad)}
+  .num{font-family:'Heebo',sans-serif;font-weight:800;font-feature-settings:"tnum";letter-spacing:.01em}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:.55em;
+    font-family:'Heebo',sans-serif;font-weight:800;font-size:1.02rem;
+    padding:.85em 1.5em;border:2px solid var(--navy);
+    border-radius:2px;cursor:pointer;transition:transform .2s var(--ease),background .2s,color .2s;
+    line-height:1;
+  }
+  .btn:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+  .btn-primary{background:var(--orange);border-color:var(--orange);color:#fff}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{background:transparent;color:var(--navy)}
+  .btn-ghost:hover{background:var(--navy);color:var(--cream);transform:translateY(-2px)}
+  .btn-on-navy{background:var(--orange);border-color:var(--orange);color:#fff}
+  .btn-on-navy:hover{transform:translateY(-2px)}
+  .btn-outline-navy{background:transparent;border-color:var(--cream);color:var(--cream)}
+  .btn-outline-navy:hover{background:var(--cream);color:var(--navy);transform:translateY(-2px)}
+  .btn .arrow{display:inline-block;transform:scaleX(-1)} /* RTL arrow points left */
+
+  /* ---------- header ---------- */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:color-mix(in srgb,var(--paper) 88%,transparent);
+    backdrop-filter:blur(8px);
+    border-bottom:1.5px solid var(--line);
+  }
+  .site-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    max-width:var(--maxw);margin-inline:auto;padding:.7rem var(--pad)}
+  .brand{display:flex;align-items:center;gap:.6rem}
+  .brand svg{width:34px;height:auto;display:block}
+  .brand .name{font-family:'Heebo',sans-serif;font-weight:800;font-size:1.4rem;letter-spacing:.02em;color:var(--navy)}
+  nav.main{display:flex;align-items:center;gap:1.6rem}
+  nav.main a{font-weight:700;font-size:.98rem;position:relative;padding-block:.2rem}
+  nav.main a::after{content:"";position:absolute;inset-inline:0;bottom:-2px;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:right;transition:transform .25s var(--ease)}
+  nav.main a:hover::after{transform:scaleX(1)}
+  .header-cta{padding:.6em 1.15em;font-size:.95rem}
+  .nav-links{display:flex;align-items:center;gap:1.6rem}
+  @media(max-width:820px){.nav-links{display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;padding-block:clamp(48px,7vw,86px) clamp(40px,6vw,72px)}
+  .hero::before{
+    /* diagonal navy field top-right as movement */
+    content:"";position:absolute;top:-8%;inset-inline-start:-12%;width:52%;height:120%;
+    background:var(--navy);
+    clip-path:polygon(28% 0,100% 0,100% 100%,0 100%);
+    opacity:.055;z-index:0;transform:skewX(-6deg);
+  }
+  .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,4vw,60px);align-items:center}
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:34px}}
+
+  .eyebrow{display:inline-flex;align-items:center;gap:.55rem;
+    font-weight:800;font-size:.82rem;letter-spacing:.02em;
+    color:var(--navy);background:transparent;
+    border:1.5px solid var(--line-strong);border-radius:100px;
+    padding:.42em .95em;margin-bottom:1.4rem}
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);position:relative;flex:0 0 auto}
+  .eyebrow .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--orange);opacity:.5;animation:pulse 2.4s var(--ease) infinite}
+  @keyframes pulse{0%{transform:scale(.7);opacity:.6}70%,100%{transform:scale(1.5);opacity:0}}
+
+  h1.hero-title{
+    font-family:'Heebo',sans-serif;font-weight:900;
+    font-size:clamp(2.7rem,7.4vw,5.35rem);
+    line-height:.94;color:var(--navy);letter-spacing:-.015em;
+    margin-bottom:1.35rem;
+  }
+  h1.hero-title .br-m{display:none}
+  @media(max-width:720px){ h1.hero-title .br-m{display:block} }
+  .wa-ico{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.24em}
+  .wa-ico svg{width:100%;height:100%;display:block}
+  h1.hero-title .accent{color:var(--orange);position:relative;white-space:nowrap}
+  h1.hero-title .accent::after{content:"";position:absolute;inset-inline:0;bottom:.06em;height:.11em;background:var(--orange);opacity:.22}
+  .hero-sub{font-size:clamp(1.05rem,2.1vw,1.28rem);max-width:34ch;color:#2a3a5c;margin-bottom:2rem;font-weight:500}
+  .hero-sub strong{font-weight:800;color:var(--navy)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:2.4rem}
+
+  /* multi-sport strip */
+  .sports{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;
+    border-top:1.5px solid var(--line);padding-top:1.3rem}
+  .sports .label{font-weight:800;font-size:.82rem;letter-spacing:.03em;color:var(--navy);
+    white-space:nowrap}
+  .sports .glyphs{display:flex;align-items:center;gap:1.05rem;flex-wrap:wrap}
+  .sports .glyphs svg{width:26px;height:26px;display:block;color:var(--navy);opacity:.72}
+
+  /* ---------- board (chaos -> order) ---------- */
+  .board-stage{position:relative}
+  .board-frame{
+    background:var(--paper);
+    border:2px solid var(--navy);
+    border-radius:6px;
+    box-shadow:12px 12px 0 rgba(22,41,79,.09);
+    overflow:hidden;
+  }
+  .board-top{display:flex;align-items:center;justify-content:space-between;
+    background:var(--navy);color:var(--cream);padding:.75rem 1rem}
+  .board-top .bt-title{font-family:'Heebo',sans-serif;font-weight:800;font-size:1rem;letter-spacing:.01em}
+  .board-top .bt-week{font-size:.78rem;font-weight:700;opacity:.8}
+  .board-top .bt-dots{display:flex;gap:5px}
+  .board-top .bt-dots i{width:8px;height:8px;border-radius:50%;background:var(--cream);opacity:.35}
+  .board-top .bt-dots i:first-child{background:var(--orange);opacity:1}
+
+  .board-grid{
+    display:grid;grid-template-columns:repeat(5,1fr);
+    gap:0;position:relative;
+  }
+  .day-col{border-inline-start:1px solid var(--line);min-height:230px;padding:0}
+  .day-col:first-child{border-inline-start:0}
+  .day-head{font-weight:800;font-size:.74rem;text-align:center;padding:.5rem .2rem;
+    color:var(--navy);border-bottom:1.5px solid var(--line);background:color-mix(in srgb,var(--cream) 55%,transparent)}
+  .day-body{padding:.4rem .32rem;display:flex;flex-direction:column;gap:.4rem}
+
+  .chip{
+    --tx:0px;--ty:0px;--r:0deg;--i:0;
+    background:var(--navy);color:var(--cream);
+    border-radius:4px;padding:.42rem .5rem;
+    font-size:.66rem;line-height:1.25;font-weight:700;
+    border:1.5px solid var(--navy);
+    transform:translate(var(--tx),var(--ty)) rotate(var(--r));
+    opacity:.42;
+    transition:transform .85s var(--ease),opacity .6s ease;
+    transition-delay:calc(var(--i) * 55ms);
+    will-change:transform,opacity;
+  }
+  .chip .c-l1{display:block;font-weight:800;margin-bottom:2px}
+  .chip .c-time{font-family:'Heebo',sans-serif;font-weight:800;font-size:.72rem;letter-spacing:.02em;margin-inline-end:.28rem}
+  .chip .c-team{display:block;opacity:.85;font-weight:600}
+  .chip .c-venue{display:block;opacity:.62;font-weight:600;font-size:.6rem;margin-top:1px}
+  .chip.is-ghost .c-venue{color:#5a6a8c}
+  .chip.is-orange{background:var(--orange);border-color:var(--orange);color:#fff}
+  .chip.is-orange .c-team{opacity:.9}
+  .chip.is-ghost{background:transparent;color:var(--navy);border:1.5px dashed var(--line-strong)}
+  .chip.is-ghost .c-team{color:#41527a}
+  .board-grid.ordered .chip{transform:translate(0,0) rotate(0);opacity:1}
+
+  /* floating whatsapp confirmation bubble */
+  .wa-pop{
+    position:absolute;inset-inline-end:-14px;bottom:-18px;z-index:4;
+    background:#fff;border:2px solid var(--navy);border-radius:10px;
+    padding:.6rem .8rem;max-width:200px;
+    box-shadow:6px 6px 0 rgba(22,41,79,.14);
+    display:flex;gap:.55rem;align-items:flex-start;
+    opacity:0;transform:translateY(10px) scale(.96);
+    transition:opacity .5s ease .55s,transform .6s var(--ease) .55s;
+  }
+  .board-stage.is-ordered .wa-pop{opacity:1;transform:translateY(0) scale(1)}
+  .wa-pop .wa-ic{flex:0 0 auto;width:26px;height:26px;border-radius:6px;background:var(--orange);display:grid;place-items:center}
+  .wa-pop .wa-ic svg{width:15px;height:15px;color:#fff}
+  .wa-pop .wa-tx{font-size:.7rem;font-weight:700;color:var(--navy);line-height:1.35}
+  .wa-pop .wa-tx b{font-family:'Heebo',sans-serif;font-weight:700}
+
+  @media(max-width:480px){
+    .board-grid{grid-template-columns:repeat(3,1fr)}
+    .day-col.hide-sm{display:none}
+    .wa-pop{inset-inline-end:6px;bottom:-14px;max-width:170px}
+  }
+
+  /* ---------- trust bar ---------- */
+  .trust{background:var(--navy);color:var(--cream);position:relative;overflow:hidden}
+  .trust::before{content:"";position:absolute;inset-block:0;inset-inline-end:-6%;width:34%;
+    background:repeating-linear-gradient(-45deg,transparent 0 16px,rgba(244,235,216,.05) 16px 17px)}
+  .trust-inner{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);
+    gap:1px;background:rgba(244,235,216,.16)}
+  .trust-cell{background:var(--navy);padding:clamp(1.9rem,4vw,2.9rem) var(--pad);text-align:center}
+  .trust-cell:nth-child(2){background:#152649}
+  .trust-num{font-family:'Heebo',sans-serif;font-weight:800;font-size:clamp(2.6rem,6.5vw,4.4rem);
+    line-height:1;color:#fff;letter-spacing:0}
+  .trust-num .u{color:var(--orange)}
+  .trust-lbl{font-weight:700;font-size:clamp(.85rem,1.6vw,1rem);margin-top:.5rem;opacity:.85;letter-spacing:.01em}
+  @media(max-width:640px){.trust-inner{grid-template-columns:1fr}.trust-cell,.trust-cell:nth-child(2){padding-block:1.5rem}}
+
+  /* ---------- section shell ---------- */
+  section{position:relative}
+  .sec-pad{padding-block:clamp(64px,9vw,120px)}
+  .kicker{display:inline-flex;align-items:center;gap:.55rem;font-weight:800;font-size:.82rem;
+    letter-spacing:.06em;color:var(--navy);text-transform:none;margin-bottom:1rem}
+  .kicker::before{content:"";width:26px;height:2.5px;background:var(--orange);display:inline-block}
+  h2.sec-title{font-family:'Heebo',sans-serif;font-weight:900;font-size:clamp(2.05rem,5vw,3.5rem);
+    line-height:1;color:var(--navy);letter-spacing:-.015em;max-width:20ch}
+  .sec-lead{font-size:clamp(1.02rem,2vw,1.2rem);color:#33456a;max-width:52ch;margin-top:1.15rem;font-weight:500}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal[data-d="1"]{transition-delay:.08s}
+  .reveal[data-d="2"]{transition-delay:.16s}
+  .reveal[data-d="3"]{transition-delay:.24s}
+  .reveal[data-d="4"]{transition-delay:.32s}
+
+  /* ---------- problem ---------- */
+  .problem{background:var(--cream);border-block:2px solid var(--navy)}
+  .prob-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(30px,5vw,66px);align-items:center}
+  @media(max-width:880px){.prob-grid{grid-template-columns:1fr;gap:36px}}
+  .prob-scatter{position:relative;min-height:340px}
+  .pchip{
+    background:var(--paper);border:2px solid var(--navy);border-radius:5px;
+    padding:.85rem 1rem;font-weight:700;font-size:.98rem;color:var(--navy);
+    box-shadow:5px 5px 0 rgba(22,41,79,.1);
+    display:flex;gap:.7rem;align-items:center;
+    position:absolute;max-width:290px;
+  }
+  .pchip svg{flex:0 0 auto;width:22px;height:22px;color:var(--orange)}
+  .pchip.p1{inset-block-start:2%;inset-inline-end:2%;transform:rotate(-3.5deg)}
+  .pchip.p2{inset-block-start:26%;inset-inline-start:0;transform:rotate(3deg)}
+  .pchip.p3{inset-block-start:52%;inset-inline-end:8%;transform:rotate(-1.5deg)}
+  .pchip.p4{inset-block-start:76%;inset-inline-start:6%;transform:rotate(4deg)}
+  @media(max-width:880px){
+    .prob-scatter{min-height:0;display:flex;flex-direction:column;gap:.9rem}
+    .pchip{position:static;max-width:none;transform:none!important}
+  }
+  .prob-text h2{margin-bottom:0}
+  .prob-after{margin-top:1.8rem;display:flex;gap:.8rem;align-items:flex-start;
+    background:var(--navy);color:var(--cream);border-radius:6px;padding:1.15rem 1.3rem}
+  .prob-after .pa-bar{flex:0 0 auto;width:4px;align-self:stretch;background:var(--orange);border-radius:2px}
+  .prob-after b{font-family:'Heebo',sans-serif;font-weight:700;color:#fff}
+
+  /* ---------- how it works ---------- */
+  .how{background:var(--paper)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.4vw,30px);margin-top:clamp(38px,5vw,58px)}
+  @media(max-width:820px){.steps{grid-template-columns:1fr;gap:16px}}
+  .step{position:relative;border:2px solid var(--navy);border-radius:6px;overflow:hidden;background:var(--paper);
+    padding:clamp(1.4rem,3vw,2rem);min-height:260px;display:flex;flex-direction:column}
+  .step .s-num{font-family:'Heebo',sans-serif;font-weight:800;font-size:clamp(3.6rem,9vw,5.6rem);
+    line-height:.8;color:var(--navy);opacity:.12;position:absolute;inset-block-start:-.06em;inset-inline-end:.12em;pointer-events:none}
+  .step .s-ic{width:46px;height:46px;border:2px solid var(--navy);border-radius:6px;display:grid;place-items:center;margin-bottom:1.1rem;position:relative;z-index:2}
+  .step .s-ic svg{width:24px;height:24px;color:var(--orange)}
+  .step h3{font-family:'Heebo',sans-serif;font-weight:800;font-size:1.32rem;color:var(--navy);margin-bottom:.55rem;position:relative;z-index:2;line-height:1.1}
+  .step p{color:#33456a;font-size:.98rem;position:relative;z-index:2}
+  .step.feature-hi{background:var(--navy);border-color:var(--navy)}
+  .step.feature-hi::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:var(--orange);z-index:2}
+  .step.feature-hi .s-num{color:#fff;opacity:.14}
+  .step.feature-hi .s-ic{border-color:var(--orange);background:var(--orange)}
+  .step.feature-hi .s-ic svg{color:#fff}
+  .step.feature-hi h3{color:#fff}
+  .step.feature-hi p{color:rgba(244,235,216,.9)}
+  .step .s-connector{position:absolute;inset-inline-start:-16px;inset-block-start:50%;color:var(--navy);opacity:.4;z-index:3}
+  @media(max-width:820px){.step .s-connector{display:none}}
+
+  /* ---------- features ---------- */
+  .features{background:var(--navy);color:var(--cream)}
+  .features .kicker{color:#ffb488}
+  .features h2.sec-title{color:#fff}
+  .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(244,235,216,.16);
+    border:1px solid rgba(244,235,216,.16);margin-top:clamp(38px,5vw,56px);border-radius:6px;overflow:hidden}
+  @media(max-width:900px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.feat-grid{grid-template-columns:1fr}}
+  .feat{background:var(--navy);padding:1.5rem 1.35rem;transition:background .25s}
+  .feat:hover{background:#1c3462}
+  .feat .f-ic{width:42px;height:42px;border:1.5px solid rgba(244,235,216,.4);border-radius:6px;
+    display:grid;place-items:center;margin-bottom:1rem}
+  .feat .f-ic svg{width:22px;height:22px;color:var(--orange)}
+  .feat h3{font-family:'Heebo',sans-serif;font-weight:800;font-size:1.08rem;color:#fff;margin-bottom:.4rem;line-height:1.2}
+  .feat p{font-size:.9rem;color:rgba(244,235,216,.78);line-height:1.5}
+
+  /* ---------- roles ---------- */
+  .roles{background:var(--cream);border-block:2px solid var(--navy)}
+  .roles-head{display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:end}
+  @media(max-width:760px){.roles-head{grid-template-columns:1fr}}
+  .roles-note{font-weight:700;color:#33456a;font-size:.98rem;max-width:26ch}
+  .role-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2vw,22px);margin-top:clamp(36px,5vw,54px)}
+  @media(max-width:820px){.role-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:440px){.role-grid{grid-template-columns:1fr}}
+  .role{background:var(--paper);border:2px solid var(--navy);border-radius:6px;padding:1.4rem 1.25rem;
+    display:flex;flex-direction:column;gap:.7rem;min-height:190px}
+  .role .r-ic{width:44px;height:44px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
+  .role .r-ic svg{width:23px;height:23px;color:var(--cream)}
+  .role h3{font-family:'Heebo',sans-serif;font-weight:800;font-size:1.2rem;color:var(--navy)}
+  .role p{font-size:.9rem;color:#33456a;margin-top:auto}
+  .role .r-tag{font-weight:800;font-size:.76rem;color:var(--orange);letter-spacing:.02em}
+
+  /* ---------- final CTA ---------- */
+  .cta{background:var(--navy);color:var(--cream);position:relative;overflow:hidden}
+  .cta::before{content:"";position:absolute;inset-block:-20% ;inset-inline-start:-6%;width:44%;
+    background:var(--orange);opacity:.14;clip-path:polygon(30% 0,100% 0,70% 100%,0 100%);transform:skewX(-4deg)}
+  .cta-inner{position:relative;z-index:2;text-align:center;max-width:760px;margin-inline:auto}
+  .cta h2{font-family:'Heebo',sans-serif;font-weight:900;font-size:clamp(2.2rem,5.6vw,4rem);line-height:1;color:#fff;letter-spacing:-.015em}
+  .cta h2 .u{color:var(--orange)}
+  .cta p{font-size:clamp(1.05rem,2vw,1.25rem);color:rgba(244,235,216,.86);margin-top:1.2rem;font-weight:500}
+  .cta-actions{display:flex;flex-wrap:wrap;gap:.9rem;justify-content:center;margin-top:2.1rem}
+  .cta-fine{margin-top:1.6rem;font-size:.85rem;opacity:.62;font-weight:600}
+
+  /* ---------- footer ---------- */
+  footer.site{background:#0f1d3a;color:var(--cream);padding-block:clamp(40px,6vw,64px)}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2rem;align-items:start}
+  @media(max-width:720px){.foot-grid{grid-template-columns:1fr;gap:2rem}}
+  .foot-brand{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+  .foot-brand svg{width:40px;height:auto}
+  .foot-brand .name{font-family:'Heebo',sans-serif;font-weight:800;font-size:1.5rem;color:#fff}
+  .foot-tag{color:rgba(244,235,216,.72);max-width:34ch;font-size:.96rem}
+  .foot-col h4{font-family:'Heebo',sans-serif;font-weight:800;font-size:.82rem;letter-spacing:.06em;
+    color:#ffb488;margin:0 0 .9rem;text-transform:none}
+  .foot-col a{display:block;color:rgba(244,235,216,.82);font-size:.95rem;padding-block:.28rem;font-weight:600}
+  .foot-col a:hover{color:#fff}
+  .foot-bottom{border-top:1px solid rgba(244,235,216,.14);margin-top:2.4rem;padding-top:1.4rem;
+    display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    font-size:.82rem;color:rgba(244,235,216,.6);font-weight:600}
+  .foot-bottom .pilot{color:var(--orange)}
+
+  /* ---------- reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce){
+    *{scroll-behavior:auto!important}
+    .chip{transform:translate(0,0) rotate(0)!important;opacity:1!important;transition:none!important}
+    .wa-pop{opacity:1!important;transform:none!important;transition:none!important}
+    .reveal{opacity:1!important;transform:none!important;transition:none!important}
+    .eyebrow .dot::after{animation:none!important}
+    .btn,.feat{transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="site">
+  <div class="site-inner">
+    <a class="brand" href="#top" aria-label="ClubCal - דף הבית">
+      <svg viewBox="0 0 128 122" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ClubCal" fill="none">
+        <rect x="34" y="6" width="16" height="42" rx="8" fill="#16294f"/>
+        <rect x="38" y="12" width="8" height="30" rx="4" fill="#ffffff"/>
+        <rect x="78" y="6" width="16" height="42" rx="8" fill="#16294f"/>
+        <rect x="82" y="12" width="8" height="30" rx="4" fill="#ffffff"/>
+        <rect x="10" y="20" width="108" height="96" rx="16" fill="#16294f"/>
+        <rect x="20" y="40" width="88" height="66" rx="4" fill="#ffffff"/>
+        <g fill="none" stroke="#16294f" stroke-width="3.2" stroke-linecap="round">
+          <rect x="22.5" y="42.5" width="83" height="61" rx="3"/>
+          <line x1="64" y1="42.5" x2="64" y2="103.5"/>
+          <rect x="22.5" y="62" width="16" height="22"/>
+          <path d="M38.5 63 a10 10 0 0 1 0 20"/>
+          <path d="M38.5 63 a10 10 0 0 0 0 20" stroke-dasharray="3 5"/>
+          <rect x="89.5" y="62" width="16" height="22"/>
+          <path d="M89.5 63 a10 10 0 0 0 0 20"/>
+          <path d="M89.5 63 a10 10 0 0 1 0 20" stroke-dasharray="3 5"/>
+        </g>
+        <circle cx="64" cy="73" r="12" fill="none" stroke="#ea5a1a" stroke-width="4"/>
+      </svg>
+      <span class="name"><bdi>ClubCal</bdi></span>
+    </a>
+    <div class="nav-links">
+      <nav class="main" aria-label="ניווט ראשי">
+        <a href="#how">איך זה עובד</a>
+        <a href="#features">יכולות</a>
+        <a href="#roles">למי זה מתאים</a>
+      </nav>
+      <a href="#contact" class="btn btn-primary header-cta">יצירת קשר</a>
+    </div>
+    <a href="#contact" class="btn btn-primary header-cta" style="display:none" data-mobile-cta>יצירת קשר</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>פיילוט פעיל · מכבי רחובות כדורסל</span>
+      <h1 class="hero-title">
+        הלו״ז של <br class="br-m">המועדון שלך,<br>
+        <span class="accent">מסודר.</span>
+      </h1>
+      <p class="hero-sub">
+        כל האימונים, המשחקים והפעילויות של כל הקבוצות - <strong>בלוח שבועי אחד</strong>.
+        כל שינוי יוצא כעדכון וואטסאפ אוטומטי, וכל אחד מקבל רק את מה שרלוונטי לקבוצה שלו.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">יצירת קשר <span class="arrow" aria-hidden="true">←</span></a>
+        <a href="#how" class="btn btn-ghost">איך זה עובד</a>
+      </div>
+      <div class="sports" aria-label="מתאים לכל ענפי הספורט">
+        <span class="label">מותאם לכל ענפי הספורט</span>
+        <div class="glyphs" aria-hidden="true">
+          <!-- ball -->
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="11"/><path d="M16 5v22M5 16h22M8 8c4 3 12 3 16 0M8 24c4-3 12-3 16 0"/></svg>
+          <!-- goal -->
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 24V9h24v15"/><path d="M4 24h24"/><path d="M9 24v-9h14v9M9 15h14"/></svg>
+          <!-- racket -->
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="13" cy="12" rx="8" ry="9"/><path d="M18 18l7 8"/><path d="M9 9l8 6M9 15l6-6" stroke-width="1.4"/></svg>
+          <!-- running track -->
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="16" cy="16" rx="13" ry="8"/><ellipse cx="16" cy="16" rx="7" ry="3.5"/></svg>
+          <!-- net / volley -->
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 26V9M28 26V9M4 12h24M4 17h24M4 22h24"/><path d="M10 12v10M16 12v10M22 12v10" stroke-width="1.3"/></svg>
+          <!-- swimming -->
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="9" r="3"/><path d="M4 20c2.5 2 4.5 2 7 0s4.5-2 7 0 4.5 2 7 0"/><path d="M4 25c2.5 2 4.5 2 7 0s4.5-2 7 0 4.5 2 7 0"/><path d="M10 15l6-3 5 4"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOARD: chaos -> order -->
+    <div class="board-stage reveal" data-d="1">
+      <div class="board-frame">
+        <div class="board-top">
+          <span class="bt-title">הלוח השבועי</span>
+          <span class="bt-week">שבוע <bdi>12–18</bdi></span>
+          <span class="bt-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="board-grid" id="board" aria-label="לוח שבועי לדוגמה של המועדון">
+          <div class="day-col">
+            <div class="day-head">ראשון</div>
+            <div class="day-body">
+              <div class="chip" style="--tx:44px;--ty:70px;--r:-9deg;--i:2"><span class="c-l1"><span class="c-time"><bdi>16:00</bdi></span>אימון</span><span class="c-team">נערים א׳</span><span class="c-venue">מגרש כדורגל</span></div>
+              <div class="chip is-ghost" style="--tx:70px;--ty:120px;--r:7deg;--i:6"><span class="c-l1"><span class="c-time"><bdi>18:30</bdi></span>שחייה</span><span class="c-team">בוגרים</span><span class="c-venue">בריכה עירונית</span></div>
+            </div>
+          </div>
+          <div class="day-col">
+            <div class="day-head">שני</div>
+            <div class="day-body">
+              <div class="chip" style="--tx:-58px;--ty:40px;--r:8deg;--i:4"><span class="c-l1"><span class="c-time"><bdi>17:00</bdi></span>אימון</span><span class="c-team">ילדות</span><span class="c-venue">אולם כדורעף</span></div>
+            </div>
+          </div>
+          <div class="day-col hide-sm">
+            <div class="day-head">שלישי</div>
+            <div class="day-body">
+              <div class="chip" style="--tx:-30px;--ty:96px;--r:-6deg;--i:1"><span class="c-l1"><span class="c-time"><bdi>16:30</bdi></span>אימון</span><span class="c-team">נוער</span><span class="c-venue">מגרש טניס</span></div>
+              <div class="chip" style="--tx:52px;--ty:150px;--r:10deg;--i:7"><span class="c-l1"><span class="c-time"><bdi>19:00</bdi></span>אימון</span><span class="c-team">בוגרות</span><span class="c-venue">אולם מרכזי</span></div>
+            </div>
+          </div>
+          <div class="day-col">
+            <div class="day-head">רביעי</div>
+            <div class="day-body">
+              <div class="chip is-orange" style="--tx:-64px;--ty:66px;--r:-11deg;--i:3"><span class="c-l1"><span class="c-time"><bdi>18:00</bdi></span>משחק בית</span><span class="c-team">נערים א׳</span><span class="c-venue">אולם ראשי</span></div>
+            </div>
+          </div>
+          <div class="day-col hide-sm">
+            <div class="day-head">חמישי</div>
+            <div class="day-body">
+              <div class="chip" style="--tx:40px;--ty:36px;--r:6deg;--i:5"><span class="c-l1"><span class="c-time"><bdi>17:30</bdi></span>אימון</span><span class="c-team">אתלטיקה</span><span class="c-venue">מסלול ריצה</span></div>
+              <div class="chip is-ghost" style="--tx:-40px;--ty:126px;--r:-8deg;--i:8"><span class="c-l1"><span class="c-time"><bdi>20:00</bdi></span>ישיבה</span><span class="c-team">צוות מאמנים</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wa-pop" role="note" aria-label="דוגמה לעדכון וואטסאפ אוטומטי">
+        <span class="wa-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+        </span>
+        <span class="wa-tx"><b>נשלח בוואטסאפ</b> ״משחק בית הוזז ל־<bdi>18:00</bdi>״</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRUST ================= -->
+<section class="trust" aria-label="נתוני אמון">
+  <div class="trust-inner">
+    <div class="trust-cell">
+      <div class="trust-num"><bdi><span class="num">30</span><span class="u">+</span></bdi></div>
+      <div class="trust-lbl">קבוצות מנוהלות בלוח אחד</div>
+    </div>
+    <div class="trust-cell">
+      <div class="trust-num"><bdi><span class="num">1,400</span><span class="u">+</span></bdi></div>
+      <div class="trust-lbl">שחקנים, הורים ומאמנים מחוברים</div>
+    </div>
+    <div class="trust-cell">
+      <div class="trust-num"><span class="u">●</span> <span style="font-size:.62em">חי</span></div>
+      <div class="trust-lbl">פיילוט פעיל במועדון אמיתי</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROBLEM ================= -->
+<section class="problem sec-pad" aria-labelledby="prob-h">
+  <div class="wrap prob-grid">
+    <div class="prob-scatter" aria-hidden="false">
+      <div class="pchip p1 reveal" data-d="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+        <span><bdi>14</bdi> קבוצות וואטסאפ, אף אחת מסודרת</span>
+      </div>
+      <div class="pchip p2 reveal" data-d="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+        <span>אקסלים מיושנים ומפוזרים בין מאמנים</span>
+      </div>
+      <div class="pchip p3 reveal" data-d="3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+        <span>שחקנים מגיעים לאימון שבוטל או הוזז</span>
+      </div>
+      <div class="pchip p4 reveal" data-d="4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.5 9a2.5 2.5 0 1 1 3 2.4V13"/><path d="M12.5 16h.01"/></svg>
+        <span>הורים ששואלים שוב ושוב מתי ואיפה המשחק</span>
+      </div>
+    </div>
+    <div class="prob-text">
+      <span class="kicker">הבלאגן המוכר</span>
+      <h2 class="sec-title" id="prob-h">מנהלים מועדון,<br>או מכבים שריפות?</h2>
+      <p class="sec-lead">
+        עשרות קבוצות, מאות אנשים, וכל שינוי קטן בלוז הופך לעשר הודעות, חמישה טלפונים
+        ושחקן אחד שהגיע לאולם ריק. הבלאגן לא בגללך - הוא בגלל שאין מקום אחד שבו הכול חי.
+      </p>
+      <div class="prob-after">
+        <span class="pa-bar" aria-hidden="true"></span>
+        <p><b>ClubCal</b> מכניס את כל התנועה הזו למקום אחד - ושומר על כולם מעודכנים בלי שתרימו אצבע.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW ================= -->
+<section class="how sec-pad" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">שלוש פעולות, זה הכול</span>
+      <h2 class="sec-title" id="how-h">מהכאוס לסדר,<br>בשלושה צעדים.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal" data-d="1">
+        <span class="s-num"><bdi>01</bdi></span>
+        <span class="s-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V10l9-6 9 6v11"/><path d="M9 21v-6h6v6"/><path d="M3 12h18"/></svg>
+        </span>
+        <h3>מגדירים את מבנה המועדון</h3>
+        <p>ענפים, קבוצות, מאמנים ושחקנים - בונים את השלד של המועדון פעם אחת, וזהו.</p>
+      </div>
+      <div class="step reveal" data-d="2">
+        <span class="s-num"><bdi>02</bdi></span>
+        <span class="s-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M12 13v5M9.5 15.5h5"/></svg>
+        </span>
+        <h3>מוסיפים פעילויות ללוח</h3>
+        <p>אימון, משחק או אירוע - נכנסים ללוח השבועי בכמה קליקים ומשובצים לקבוצה הנכונה.</p>
+      </div>
+      <div class="step feature-hi reveal" data-d="3">
+        <span class="s-num"><bdi>03</bdi></span>
+        <span class="s-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 12l2.2 2.2 4.6-4.6"/></svg>
+        </span>
+        <h3>העדכון יוצא לבד</h3>
+        <p>כל שינוי מפעיל עדכון וואטסאפ אוטומטי - וכל קבוצה מקבלת בדיוק את מה שנוגע לה. בלי העתק-הדבק.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="features sec-pad" id="features" aria-labelledby="feat-h">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="kicker">מה יש בפנים</span>
+      <h2 class="sec-title" id="feat-h">כל מה שצריך<br>כדי לנהל בשקט.</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat reveal" data-d="1">
+        <span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+        <h3>לוח שבועי אחד</h3>
+        <p>כל הקבוצות והפעילויות בתצוגה אחת נקייה, במקום עשרה אקסלים.</p>
+      </div>
+      <div class="feat reveal" data-d="2">
+        <span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>
+        <h3>עדכוני וואטסאפ מיידיים</h3>
+        <p>שינוי בלוז הופך להודעה שיוצאת לקבוצה הרלוונטית ברגע.</p>
+      </div>
+      <div class="feat reveal" data-d="3">
+        <span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+        <h3>תזכורות מתוזמנות</h3>
+        <p>תזכורת אוטומטית לפני כל אימון ומשחק - כדי שאף אחד לא ישכח.</p>
+      </div>
+      <div class="feat reveal" data-d="4">
+        <span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+        <h3>ניהול קבוצות ושחקנים</h3>
+        <p>מבנה מלא של המועדון - ענפים, קבוצות ושחקנים, מסודר ומחובר.</p>
+      </div>
+      <div class="feat reveal" data-d="1">
+        <span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <h3>מגרשים ושיתוף מיקום</h3>
+        <p>לכל פעילות מגרש מדויק עם ניווט - סוף לשאלה ״איפה זה בדיוק?״.</p>
+      </div>
+      <div class="feat reveal" data-d="2">
+        <span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/></svg></span>
+        <h3>הרשאות לפי תפקיד</h3>
+        <p>מנהל, מאמן, שחקן והורה - כל אחד רואה ועורך רק את מה שמותר לו.</p>
+      </div>
+      <div class="feat reveal" data-d="3">
+        <span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+        <h3>דו-לשוני עברי/אנגלי</h3>
+        <p>הממשק וההודעות בעברית או באנגלית - לפי הנוחות של כל משתמש.</p>
+      </div>
+      <div class="feat reveal" data-d="4">
+        <span class="f-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+        <h3>מותאם למובייל</h3>
+        <p>נבנה קודם כל לטלפון - כי משם מנהלים מועדון בפועל, מהשוליים של המגרש.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ROLES ================= -->
+<section class="roles sec-pad" id="roles" aria-labelledby="roles-h">
+  <div class="wrap">
+    <div class="roles-head reveal">
+      <div>
+        <span class="kicker">כל אחד והמסך שלו</span>
+        <h2 class="sec-title" id="roles-h">אותו לוח,<br>ארבע נקודות מבט.</h2>
+      </div>
+      <p class="roles-note">מקור מידע אחד למועדון - אבל כל אחד מקבל רק את מה שרלוונטי אליו, בלי רעש מיותר.</p>
+    </div>
+    <div class="role-grid">
+      <div class="role reveal" data-d="1">
+        <span class="r-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M3 21h18M9 21v-5h6v5"/></svg></span>
+        <span class="r-tag">מנהל המועדון</span>
+        <h3>התמונה המלאה</h3>
+        <p>כל הקבוצות, הלוז והתקשורת במקום אחד - שליטה מלאה בלי לרדוף אחרי אף אחד.</p>
+      </div>
+      <div class="role reveal" data-d="2">
+        <span class="r-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 6-6 2-2 6-6-14Z"/><path d="M11 11l7 7"/></svg></span>
+        <span class="r-tag">מאמן</span>
+        <h3>רק הקבוצות שלי</h3>
+        <p>הלוז של הקבוצות שהוא מאמן, עדכון בלחיצה, וכל השחקנים מקבלים מיד.</p>
+      </div>
+      <div class="role reveal" data-d="3">
+        <span class="r-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg></span>
+        <span class="r-tag">שחקן</span>
+        <h3>מתי ואיפה</h3>
+        <p>האימונים והמשחקים שלו בלבד, עם מיקום וניווט - בלי לחפש בקבוצה עמוסה.</p>
+      </div>
+      <div class="role reveal" data-d="4">
+        <span class="r-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a5 5 0 0 1 7.5-3.6"/></svg></span>
+        <span class="r-tag">הורה</span>
+        <h3>שקט נפשי</h3>
+        <p>הלו״ז של הילד והעדכונים ישירות לוואטסאפ - בלי לשאול שוב ושוב.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="cta sec-pad" id="contact" aria-labelledby="cta-h">
+  <div class="wrap cta-inner">
+    <span class="kicker" style="color:#ffb488;justify-content:center;display:inline-flex">יצירת קשר</span>
+    <h2 id="cta-h">מוכנים להביא סדר<br><span class="u">למועדון שלך?</span></h2>
+    <p>דברו איתנו ונראה לכם איך ClubCal מסדר את הלו״ז של המועדון - בוואטסאפ, בטלפון או במייל.</p>
+    <div class="cta-actions">
+      <a href="https://wa.me/972507890312?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A9%D7%9E%D7%95%D7%A2%20%D7%A2%D7%95%D7%93%20%D7%A2%D7%9C%20ClubCal%20%D7%9C%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F%20%D7%A9%D7%9C%D7%A0%D7%95" class="btn btn-on-navy" target="_blank" rel="noopener"><span class="wa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#25D366" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/><path fill="#fff" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg></span> שלחו הודעה <span class="arrow" aria-hidden="true">←</span></a>
+      <a href="tel:+972507890312" class="btn btn-outline-navy"><span class="e" aria-hidden="true">📞</span> <bdi>050-789-0312</bdi></a>
+      <a href="mailto:eladi483@gmail.com" class="btn btn-outline-navy"><span class="e" aria-hidden="true">✉️</span> <bdi>eladi483@gmail.com</bdi></a>
+    </div>
+    <p class="cta-fine">מותאם לכל ענפי הספורט</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">
+          <svg viewBox="0 0 128 122" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ClubCal" fill="none">
+            <rect x="34" y="6" width="16" height="42" rx="8" fill="#f4ebd8"/>
+            <rect x="38" y="12" width="8" height="30" rx="4" fill="#0f1d3a"/>
+            <rect x="78" y="6" width="16" height="42" rx="8" fill="#f4ebd8"/>
+            <rect x="82" y="12" width="8" height="30" rx="4" fill="#0f1d3a"/>
+            <rect x="10" y="20" width="108" height="96" rx="16" fill="#f4ebd8"/>
+            <rect x="20" y="40" width="88" height="66" rx="4" fill="#0f1d3a"/>
+            <g fill="none" stroke="#f4ebd8" stroke-width="3.2" stroke-linecap="round">
+              <rect x="22.5" y="42.5" width="83" height="61" rx="3"/>
+              <line x1="64" y1="42.5" x2="64" y2="103.5"/>
+              <rect x="22.5" y="62" width="16" height="22"/>
+              <path d="M38.5 63 a10 10 0 0 1 0 20"/>
+              <path d="M38.5 63 a10 10 0 0 0 0 20" stroke-dasharray="3 5"/>
+              <rect x="89.5" y="62" width="16" height="22"/>
+              <path d="M89.5 63 a10 10 0 0 0 0 20"/>
+              <path d="M89.5 63 a10 10 0 0 1 0 20" stroke-dasharray="3 5"/>
+            </g>
+            <circle cx="64" cy="73" r="12" fill="none" stroke="#ea5a1a" stroke-width="4"/>
+          </svg>
+          <span class="name"><bdi>ClubCal</bdi></span>
+        </div>
+        <p class="foot-tag">מערכת ניהול לו״ז ותקשורת למועדוני ספורט. הלו״ז של המועדון שלך, מסודר במקום אחד.</p>
+      </div>
+      <div class="foot-col">
+        <h4>המוצר</h4>
+        <a href="#how">איך זה עובד</a>
+        <a href="#features">יכולות</a>
+        <a href="#roles">למי זה מתאים</a>
+      </div>
+      <div class="foot-col">
+        <h4>דברו איתנו</h4>
+        <a href="https://wa.me/972507890312" target="_blank" rel="noopener"><span class="wa-ico" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#25D366" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/><path fill="#fff" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg></span> שלחו הודעה</a>
+        <a href="tel:+972507890312"><span class="e" aria-hidden="true">📞</span> <bdi>050-789-0312</bdi></a>
+        <a href="mailto:eladi483@gmail.com"><span class="e" aria-hidden="true">✉️</span> <bdi>eladi483@gmail.com</bdi></a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span><bdi>© 2026</bdi> <bdi>ClubCal</bdi> · כל הזכויות שמורות</span>
+      <span class="pilot">● פיילוט פעיל · מכבי רחובות כדורסל</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var board = document.getElementById('board');
+
+  // Mobile header CTA swap (runs in every path so small screens always show a CTA)
+  function syncMobileCta(){
+    var m = document.querySelector('[data-mobile-cta]');
+    var links = document.querySelector('.nav-links');
+    if(!m||!links) return;
+    if(window.innerWidth <= 820){ m.style.display='inline-flex'; }
+    else { m.style.display='none'; }
+  }
+  syncMobileCta();
+  window.addEventListener('resize', syncMobileCta, {passive:true});
+
+  if(reduce){
+    if(board){ board.classList.add('ordered'); var st0=board.closest('.board-stage'); if(st0) st0.classList.add('is-ordered'); }
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')});
+    return;
+  }
+
+  // Reveal-on-scroll (single IntersectionObserver for all reveal elements)
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  },{threshold:0.16, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+
+  // Board chaos -> order: trigger shortly after it enters view so the settle is visible
+  if(board){
+    var bio = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          setTimeout(function(){ board.classList.add('ordered'); var st=board.closest('.board-stage'); if(st) st.classList.add('is-ordered'); }, 380);
+          bio.unobserve(e.target);
+        }
+      });
+    },{threshold:0.35});
+    bio.observe(board);
+  }
+})();
+</script>
+</body>
+</html>
